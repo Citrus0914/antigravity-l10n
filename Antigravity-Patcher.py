@@ -205,6 +205,15 @@ DOM_TRANSLATOR_INJECTION = r"""
     "Models": "模型", "Customizations": "自定义", "Browser": "浏览器", "App": "应用", "Application": "应用", "Applications": "应用",
     "Projects": "项目", "Conversations": "对话", "Provide Feedback": "提供反馈",
     "Manage your plan, credentials, and general preferences.": "管理您的套餐、凭据和常规偏好设置。",
+    "Hide name and email": "隐藏姓名和邮箱", "Hide Name and Email": "隐藏姓名和邮箱",
+    "Hide your name, email, and profile photo from the greeting, settings, and feedback screens.": "在欢迎界面、设置和反馈屏幕中隐藏您的姓名、电子邮箱和个人资料照片。",
+    "Upgrade to AI Ultra": "升级至 AI Ultra", "Upgrade to AI Pro": "升级至 AI Pro",
+    "Upgrade for access": "升级以获取访问权限",
+    "Higher limits on AI Ultra": "AI Ultra 享有更高限额",
+    "Higher limits on AI Pro": "AI Pro 享有更高限额",
+    "Start paid Pro for Argon & Neon": "开通付费版 Pro 以使用 Argon 和 Neon",
+    "Upgrade for highest rate limits": "升级以获得最高速率限额",
+    "View plans": "查看套餐",
     "Enable Telemetry": "启用遥测", "Enable telemetry": "启用遥测",
     "Telemetry is turned off for your account.": "您的账号已关闭遥测功能。",
     "When toggled on, Antigravity collects usage data to help Google enhance performance and features.": "开启后，Antigravity 将收集使用数据，以帮助 Google 提升性能和功能。",
@@ -1449,7 +1458,27 @@ DOM_TRANSLATOR_INJECTION = r"""
     "Side question answered.": "侧边提问已回答。",
     "Side question answered": "侧边提问已回答",
     "Quote": "引用",
-    "Ask /btw": "侧边提问 /btw"
+    "Ask /btw": "侧边提问 /btw",
+
+    // Search Settings, API Keys & Seasonal Touches (设置搜索、API 密钥与节日点缀)
+    "Search settings": "搜索设置", "Search Settings": "搜索设置",
+    "Clear search": "清除搜索",
+    "Settings search results": "设置搜索结果",
+    "API Keys": "API 密钥", "API keys": "API 密钥", "API key": "API 密钥",
+    "Gemini API Key": "Gemini API 密钥", "Gemini API key": "Gemini API 密钥",
+    "Enter API key": "输入 API 密钥",
+    "Hide API key": "隐藏 API 密钥", "Show API key": "显示 API 密钥",
+    "Delete key": "删除密钥",
+    "Resetting...": "正在重置...",
+    "API key saved.": "API 密钥已保存。",
+    "API key reset.": "API 密钥已重置。",
+    "API key deleted.": "API 密钥已删除。",
+    "Saved Gemini API key": "已保存的 Gemini API 密钥",
+    "your Google AI Studio key": "您的 Google AI Studio 密钥",
+    "to use Gemini models at API pricing for chats on this computer.": "，以便在本计算机的对话中按 API 计费使用 Gemini 模型。",
+    "Add your Google AI Studio key to use Gemini models at API pricing for chats on this computer.": "添加您的 Google AI Studio 密钥，以便在本计算机的对话中按 API 计费使用 Gemini 模型。",
+    "Seasonal touches": "节日点缀", "Seasonal Touches": "节日点缀",
+    "Small holiday details through Jan 1": "截止至 1 月 1 日的节日小细节"
   };
 
   const coreWords = {
@@ -2216,6 +2245,33 @@ DOM_TRANSLATOR_INJECTION = r"""
       let scope = m[2] === "main" ? "主对话" : "子智能体对话";
       return text.replace(trimmed, translateText(m[1]) + "。在" + scope + "中显示");
     }
+    if ((m = trimmed.match(/^Upgrade to (.+)$/))) {
+      return text.replace(trimmed, "升级至 " + m[1]);
+    }
+    if ((m = trimmed.match(/^No settings match [“\u201c"](.+)[”\u201d"]$/i))) {
+      return text.replace(trimmed, "未找到匹配“" + m[1] + "”的设置");
+    }
+    if ((m = trimmed.match(/^Saved Gemini API key ending in (.+)$/))) {
+      return text.replace(trimmed, "已保存尾号为 " + m[1] + " 的 Gemini API 密钥");
+    }
+    if ((m = trimmed.match(/^Changes take effect after restarting (.+)\.$/))) {
+      return text.replace(trimmed, "更改将在重启 " + m[1] + " 后生效。");
+    }
+    if ((m = trimmed.match(/^(.+?)\s*\(experimental\)$/i))) {
+      return text.replace(trimmed, translateText(m[1].trim()) + " (实验性)");
+    }
+    if (trimmed.indexOf(" \u203a ") !== -1) {
+      let parts = trimmed.split(" \u203a ");
+      let changed = false;
+      let mapped = parts.map(p => {
+        let t = translateText(p);
+        if (t !== p) changed = true;
+        return t;
+      });
+      if (changed) {
+        return text.replace(trimmed, mapped.join(" \u203a "));
+      }
+    }
 
     // Prefix Rules Matching
     for (let i = 0; i < textPrefixRules.length; i++) {
@@ -2392,6 +2448,28 @@ DOM_TRANSLATOR_INJECTION = r"""
       if (node.textContent.indexOf("menu).") !== -1 && node.parentElement && (node.parentElement.textContent.indexOf("View archived in the sidebar") !== -1 || node.parentElement.textContent.indexOf("在侧边栏") !== -1)) {
         node.textContent = node.textContent.replace("menu).", "菜单) 中查看已归档内容。");
         return;
+      }
+      // 设置搜索无匹配结果拆分节点: "No settings match “", query, "”"
+      if (node.parentElement && node.parentElement.getAttribute && node.parentElement.getAttribute('data-testid') === 'settings-search-empty') {
+        if (node.textContent === "No settings match \u201c" || node.textContent === 'No settings match "') {
+          node.textContent = "未找到匹配\u201c";
+          return;
+        }
+        if (node.textContent === "\u201d" || node.textContent === '"') {
+          node.textContent = "\u201d的设置";
+          return;
+        }
+      }
+      // API Keys 说明拆分节点与状态徽章 "Active"
+      if (node.parentElement && node.parentElement.closest) {
+        if (node.parentElement.closest('[data-testid="api-keys-section"]') && node.textContent === " to use Gemini models at API pricing for chats on this computer.") {
+          node.textContent = "，以便在本计算机的对话中按 API 计费使用 Gemini 模型。";
+          return;
+        }
+        if (node.textContent.trim() === "Active" && node.parentElement.closest('[data-testid="api-keys-status-badge"]')) {
+          node.textContent = node.textContent.replace("Active", "已启用");
+          return;
+        }
       }
       const translated = translateText(node.textContent);
       if (translated !== node.textContent) {
