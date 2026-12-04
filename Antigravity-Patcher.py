@@ -264,6 +264,10 @@ DOM_TRANSLATOR_INJECTION = r"""
     "Configure what the agent can do in local and remote conversations": "配置智能体在本地和远程对话中可以执行的操作",
     "Controls permissions for remote conversations.": "控制远程对话的权限。",
     "Controls permissions for remote conversations": "控制远程对话的权限",
+    "Configure what the agent can do in local and cloud conversations.": "配置智能体在本地和云端对话中可以执行的操作。",
+    "Configure what the agent can do in local and cloud conversations": "配置智能体在本地和云端对话中可以执行的操作",
+    "Controls permissions for cloud conversations.": "控制云端对话的权限。",
+    "Controls permissions for cloud conversations": "控制云端对话的权限",
     "Clones this repo in a cloud environment.": "在云端环境中克隆此仓库。",
     "Clones this repo in a cloud environment": "在云端环境中克隆此仓库",
     "Runs in a cloud environment.": "在云端环境中运行。",
@@ -2319,6 +2323,14 @@ DOM_TRANSLATOR_INJECTION = r"""
       let env = m[1] === "cloud" ? "云" : m[1] === "remote" ? "远程" : m[1] + " ";
       return text.replace(trimmed, "为您的" + env + "环境配置全局网络密钥。");
     }
+    if ((m = trimmed.match(/^Configure what the agent can do in local and (.+) conversations(\.)?$/))) {
+      let env = m[1] === "cloud" ? "云端" : m[1] === "remote" ? "远程" : m[1];
+      return text.replace(trimmed, "配置智能体在本地和" + env + "对话中可以执行的操作" + (m[2] ? "。" : ""));
+    }
+    if ((m = trimmed.match(/^Controls permissions for (.+) conversations(\.)?$/))) {
+      let env = m[1] === "cloud" ? "云端" : m[1] === "remote" ? "远程" : m[1];
+      return text.replace(trimmed, "控制" + env + "对话的权限" + (m[2] ? "。" : ""));
+    }
     if ((m = trimmed.match(/^Add (network secret|environment variable): (.+)$/))) {
       return text.replace(trimmed, "添加" + (m[1] === "network secret" ? "网络密钥" : "环境变量") + "：" + m[2]);
     }
@@ -2554,6 +2566,10 @@ DOM_TRANSLATOR_INJECTION = r"""
             return;
           }
         }
+      }
+      if (node.textContent === "." && node.previousSibling && node.previousSibling.tagName === "A" && (node.previousSibling.textContent === "Learn more" || node.previousSibling.textContent === "了解更多")) {
+        node.textContent = "。";
+        return;
       }
       const translated = translateText(node.textContent);
       if (translated !== node.textContent) {
