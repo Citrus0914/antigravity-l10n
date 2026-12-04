@@ -1478,7 +1478,61 @@ DOM_TRANSLATOR_INJECTION = r"""
     "to use Gemini models at API pricing for chats on this computer.": "，以便在本计算机的对话中按 API 计费使用 Gemini 模型。",
     "Add your Google AI Studio key to use Gemini models at API pricing for chats on this computer.": "添加您的 Google AI Studio 密钥，以便在本计算机的对话中按 API 计费使用 Gemini 模型。",
     "Seasonal touches": "节日点缀", "Seasonal Touches": "节日点缀",
-    "Small holiday details through Jan 1": "截止至 1 月 1 日的节日小细节"
+    "Small holiday details through Jan 1": "截止至 1 月 1 日的节日小细节",
+
+    // Environment Credentials: Network Secrets & Environment Variables (环境凭据)
+    "Configure global network secrets and environment variables for your cloud environments.": "为您的云环境配置全局网络密钥和环境变量。",
+    "Configure global network secrets for your cloud environments.": "为您的云环境配置全局网络密钥。",
+    "Network secrets": "网络密钥", "Network Secret": "网络密钥",
+    "Environment variables": "环境变量", "Environment Variable": "环境变量",
+    "+ Add secret": "+ 添加密钥", "+ Add variable": "+ 添加变量",
+    "Never exposed inside your environment. Injected by the proxy only on requests to allowed hosts.": "绝不会在环境内部暴露。仅在向允许的主机发起请求时由代理注入。",
+    "No global network secrets saved yet.": "尚未保存全局网络密钥。",
+    "No network secrets saved for this project yet.": "尚未为此项目保存网络密钥。",
+    "Available directly inside your environment. Code running in the environment can read these values.": "可在您的环境内部直接访问。环境中运行的代码可以读取这些值。",
+    "No global environment variables saved yet.": "尚未保存全局环境变量。",
+    "No environment variables saved for this project yet.": "尚未为此项目保存环境变量。",
+    "Environment error": "环境错误", "Dismiss error": "关闭错误",
+    "Configure": "配置", "Replace": "替换",
+    "Failed to save credential.": "保存凭据失败。",
+    "Failed to delete credential.": "删除凭据失败。",
+    "Add Network Secret": "添加网络密钥", "Add Environment Variable": "添加环境变量",
+    "Type": "类型", "Scope": "作用域", "Global (all projects)": "全局（所有项目）",
+    "Code in the environment can read this value directly. Use Network Secrets for API keys instead.": "环境中的代码可以直接读取此值。如需配置 API 密钥，请改用网络密钥。",
+    "Never exposed inside your environment. The proxy injects this secret only on requests to allowed hosts.": "绝不会在环境内部暴露。代理仅在向允许的主机发起请求时注入此密钥。",
+    "Paste a single KEY=VALUE line or fill fields below": "粘贴单行 KEY=VALUE 或在下方填写字段",
+    "Paste .env": "粘贴 .env", "Paste .env entries": "粘贴 .env 条目", "Parse .env": "解析 .env",
+    "Name": "名称", "e.g. App Environment": "例如：应用环境", "e.g. Service API Key": "例如：服务 API 密钥",
+    "Key": "键名", "Value": "值", "New value": "新值",
+    "Enter value (hidden after saving; multiline supported)": "输入值（保存后隐藏；支持多行）",
+    "Secret value": "密钥值", "New secret value": "新密钥值",
+    "Paste secret key (hidden after saving)": "粘贴密钥（保存后隐藏）",
+    "Allowed hosts": "允许的主机",
+    "At least one host is required (comma-separated). Leaving this empty does not allow all hosts.": "至少需要填写一个主机（以逗号分隔）。留空并不代表允许所有主机。",
+    "Auth format": "认证格式", "Custom Header": "自定义请求头",
+    "Header name": "请求头名称", "Cookie name": "Cookie 名称", "Query param": "查询参数",
+    "Header prefix (optional)": "请求头前缀（可选）", "Username (optional)": "用户名（可选）",
+    "Placeholder env var": "占位符环境变量",
+    "Your environment gets a fake placeholder value under this name. The proxy swaps in the real secret only on requests to allowed hosts.": "您的环境将在此变量名下获取一个伪占位符值。仅在向允许的主机发起请求时，代理才会替换为真实密钥。",
+    "Save Secret": "保存密钥", "Replace Secret": "替换密钥",
+    "Save Variable": "保存变量", "Replace Variable": "替换变量",
+    "Saving...": "正在保存...", "Deleting...": "正在删除...",
+    "Delete Network Secret": "删除网络密钥", "Delete Environment Variable": "删除环境变量",
+    "Deleted secrets cannot be recovered.": "已删除的密钥无法恢复。",
+    "Deleted environment variables cannot be recovered.": "已删除的环境变量无法恢复。",
+    "Saved securely. Secret values are hidden after saving.": "已安全保存。密钥值在保存后将被隐藏。",
+    "No KEY=VALUE entries found in .env text.": "在 .env 文本中未找到 KEY=VALUE 条目。",
+    "Name is required.": "名称不能为空。",
+    "At least one allowed host is required.": "至少需要一个允许的主机。",
+    "Secret value is required.": "密钥值不能为空。",
+    "Placeholder env var is required.": "占位符环境变量不能为空。",
+    "Key is required.": "键名不能为空。",
+    "Value is required.": "值不能为空。",
+    "Header name is required.": "请求头名称不能为空。",
+    "Cookie name is required.": "Cookie 名称不能为空。",
+    "Query param is required.": "查询参数不能为空。",
+    "Key can only use letters, numbers, and underscores, and cannot start with a number or $.": "键名只能包含字母、数字和下划线，且不能以数字或 $ 开头。",
+    "Environment variable name can only use letters, numbers, and underscores, and cannot start with a number or $.": "环境变量名只能包含字母、数字和下划线，且不能以数字或 $ 开头。"
   };
 
   const coreWords = {
@@ -2257,6 +2311,26 @@ DOM_TRANSLATOR_INJECTION = r"""
     if ((m = trimmed.match(/^Changes take effect after restarting (.+)\.$/))) {
       return text.replace(trimmed, "更改将在重启 " + m[1] + " 后生效。");
     }
+    if ((m = trimmed.match(/^Configure global network secrets and environment variables for your (.+) environments\.$/))) {
+      let env = m[1] === "cloud" ? "云" : m[1] === "remote" ? "远程" : m[1] + " ";
+      return text.replace(trimmed, "为您的" + env + "环境配置全局网络密钥和环境变量。");
+    }
+    if ((m = trimmed.match(/^Configure global network secrets for your (.+) environments\.$/))) {
+      let env = m[1] === "cloud" ? "云" : m[1] === "remote" ? "远程" : m[1] + " ";
+      return text.replace(trimmed, "为您的" + env + "环境配置全局网络密钥。");
+    }
+    if ((m = trimmed.match(/^Add (network secret|environment variable): (.+)$/))) {
+      return text.replace(trimmed, "添加" + (m[1] === "network secret" ? "网络密钥" : "环境变量") + "：" + m[2]);
+    }
+    if ((m = trimmed.match(/^Replace (secret|environment variable): (.+)$/))) {
+      return text.replace(trimmed, "替换" + (m[1] === "secret" ? "密钥" : "环境变量") + "：" + m[2]);
+    }
+    if ((m = trimmed.match(/^Plugin:\s*(.+)$/))) {
+      return text.replace(trimmed, "插件：" + m[1]);
+    }
+    if ((m = trimmed.match(/^Environment variable "(.+)" is reserved by the system and cannot be used\. Choose a different (key|name)\.$/))) {
+      return text.replace(trimmed, "环境变量“" + m[1] + "”为系统保留名称，无法使用。请换一个" + (m[2] === "key" ? "键名" : "名称") + "。");
+    }
     if ((m = trimmed.match(/^(.+?)\s*\(experimental\)$/i))) {
       return text.replace(trimmed, translateText(m[1].trim()) + " (实验性)");
     }
@@ -2469,6 +2543,16 @@ DOM_TRANSLATOR_INJECTION = r"""
         if (node.textContent.trim() === "Active" && node.parentElement.closest('[data-testid="api-keys-status-badge"]')) {
           node.textContent = node.textContent.replace("Active", "已启用");
           return;
+        }
+        if (node.parentElement.closest('[data-testid="delete-credential-modal"]')) {
+          if (node.textContent === "Are you sure you want to delete") {
+            node.textContent = "确定要删除";
+            return;
+          }
+          if (node.textContent === "?") {
+            node.textContent = "吗？";
+            return;
+          }
         }
       }
       const translated = translateText(node.textContent);
