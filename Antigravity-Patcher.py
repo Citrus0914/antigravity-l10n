@@ -1080,6 +1080,28 @@ DOM_TRANSLATOR_INJECTION = r"""
     "Where it runs": "运行位置",
     "When it runs": "运行时间",
     "around": "约",
+    "Required": "必填",
+    "Same conversation each run": "每次使用同一对话",
+    "New conversation each run": "每次新建对话",
+    "Same conversation": "同一对话",
+    "in the same conversation": "在同一对话中",
+    "Change conversation": "更改对话模式",
+    "Runs in": "对话模式",
+    "Each run continues this automation\u2019s latest unarchived conversation, or starts one if there is none.": "每次运行都会延续此自动任务最近一次未归档的对话；如果没有，则会新建一个对话。",
+    "Each run continues this automation's latest unarchived conversation, or starts one if there is none.": "每次运行都会延续此自动任务最近一次未归档的对话；如果没有，则会新建一个对话。",
+    "on this computer": "在此计算机上",
+    "Pick a model to change it.": "请选择一个模型以更改。",
+    "Failed to save changes.": "保存更改失败。",
+    "Automation saved": "自动任务已保存",
+    "No instructions.": "暂无指令。",
+    "No command.": "暂无命令。",
+    "Saved": "已保存",
+    "Show less": "收起",
+    "Show all": "显示全部",
+    "Agent": "智能体",
+    "Task": "任务",
+    "Where": "位置",
+    "When": "时间",
 
     // Sidebar Filter & Display Options (侧边栏筛选与显示选项)
     "Only Unread": "仅未读",
@@ -1961,6 +1983,40 @@ DOM_TRANSLATOR_INJECTION = r"""
     if ((m = trimmed.match(/^Create (automation|scheduled task)$/i))) {
       return text.replace(trimmed, "创建" + (m[1].toLowerCase() === "automation" ? "自动任务" : "计划任务"));
     }
+    if ((m = trimmed.match(/^Required to (create|save):\s*(.+)$/i))) {
+      let act = m[1].toLowerCase() === "create" ? "创建" : "保存";
+      const blockerMap = {
+        "title": "标题",
+        "name": "名称",
+        "unique title": "唯一标题",
+        "unique name": "唯一名称",
+        "available run location": "可用运行位置",
+        "project": "项目",
+        "account connection": "账号连接",
+        "trigger": "触发器",
+        "instructions": "指令",
+        "hourly, daily, or weekly schedule": "每小时、每天或每周计划",
+        "valid schedule": "有效计划",
+        "valid filter expression": "有效筛选表达式",
+        "trigger settings": "触发器设置"
+      };
+      let items = m[2].split(/,\s*/).map(item => {
+        let trimmedItem = item.trim();
+        let low = trimmedItem.toLowerCase();
+        return blockerMap[low] || dictionary[trimmedItem] || coreWords[low] || trimmedItem;
+      });
+      return text.replace(trimmed, act + "前需填写：" + items.join("、"));
+    }
+    if ((m = trimmed.match(/^(.+?)\s*\u00b7\s*This computer(?:\s*\u00b7\s*Same conversation)?$/))) {
+      let hasSame = /\u00b7\s*Same conversation$/.test(trimmed);
+      return text.replace(trimmed, m[1] + " \u00b7 此计算机" + (hasSame ? " \u00b7 同一对话" : ""));
+    }
+    if ((m = trimmed.match(/^(.+?) is no longer available\. Runs use (.+?) instead\.$/))) {
+      return text.replace(trimmed, m[1] + " 已不可用，后续运行将改用 " + m[2] + "。");
+    }
+    if ((m = trimmed.match(/^(.+?) is no longer available\. Runs will fail until you pick another model\.$/))) {
+      return text.replace(trimmed, m[1] + " 已不可用。在您选择其他模型前，运行将会失败。");
+    }
     if ((m = trimmed.match(/^Started "(.+)"\.?$/))) {
       return text.replace(trimmed, '已启动 "' + m[1] + '"。');
     }
@@ -2063,6 +2119,27 @@ DOM_TRANSLATOR_INJECTION = r"""
     }
     if ((m = trimmed.match(/^Every (\d+) (minutes?|hours?)$/i))) {
       return text.replace(trimmed, "每 " + m[1] + " " + (m[2].toLowerCase().startsWith('min') ? '分钟' : '小时'));
+    }
+    if ((m = trimmed.match(/^Next run (today|tomorrow|on .+?)\s+around\s+(.+)$/i))) {
+      let dayPart = m[1].trim();
+      if (dayPart.toLowerCase() === "today") {
+        dayPart = "今天";
+      } else if (dayPart.toLowerCase() === "tomorrow") {
+        dayPart = "明天";
+      } else if (/^on\s+/i.test(dayPart)) {
+        let rawDay = dayPart.replace(/^on\s+/i, "");
+        const monthMap = {
+          "January": "1 月", "February": "2 月", "March": "3 月", "April": "4 月",
+          "May": "5 月", "June": "6 月", "July": "7 月", "August": "8 月",
+          "September": "9 月", "October": "10 月", "November": "11 月", "December": "12 月"
+        };
+        let transDay = formatScheduleTime(rawDay);
+        for (const [enM, zhM] of Object.entries(monthMap)) {
+          transDay = transDay.replace(new RegExp(`\\b${enM}\\s+(\\d+)`, 'g'), zhM + " $1 日");
+        }
+        dayPart = "于 " + transDay;
+      }
+      return text.replace(trimmed, "下次运行：" + dayPart + " 约 " + formatScheduleTime(m[2].trim()));
     }
     if ((m = trimmed.match(/^Reads (.+), read-only$/))) {
       return text.replace(trimmed, "读取 " + m[1] + "，只读");
@@ -2419,6 +2496,15 @@ DOM_TRANSLATOR_INJECTION = r"""
       if ((node.textContent.trim() === "at" || node.textContent.trim() === "on") && node.parentElement && node.parentElement.closest && node.parentElement.closest('[data-testid="automation-schedule-editor"]')) {
         node.textContent = node.textContent.replace(/at|on/, "于");
         return;
+      }
+      if (/^\d+(?:st|nd|rd|th)$/i.test(node.textContent.trim()) && node.parentElement && node.parentElement.closest && (node.parentElement.closest('[data-testid="automation-schedule-editor"]') || node.parentElement.closest('[data-testid="schedule-day-of-month-option"]'))) {
+        node.textContent = node.textContent.replace(/(\d+)(?:st|nd|rd|th)/i, "$1 天");
+        return;
+      }
+      if (node.parentElement && node.parentElement.tagName === "P" && node.parentElement.closest && node.parentElement.closest('[data-testid="automation-settings"]')) {
+        if (node.textContent === "Runs") { node.textContent = "运行"; return; }
+        if (node.textContent === "in") { node.textContent = "在"; return; }
+        if (node.textContent === "with") { node.textContent = "使用"; return; }
       }
       if (node.textContent.trim() === "Type" && node.parentElement && node.parentElement.textContent.indexOf("generate a plan") !== -1) {
         node.textContent = node.textContent.replace("Type", "输入");
