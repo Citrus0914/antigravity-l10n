@@ -1121,6 +1121,48 @@ DOM_TRANSLATOR_INJECTION = r"""
     "Custom Order": "自定义顺序",
     "Custom order": "自定义顺序",
     "custom order": "自定义顺序",
+    "Sort By": "排序方式",
+    "Sort by": "排序方式",
+    "sort by": "排序方式",
+    "Manual Order": "手动排序",
+    "Manual order": "手动排序",
+    "manual order": "手动排序",
+    "Filters": "筛选条件",
+    "filters": "筛选条件",
+    "Subtitle": "副标题",
+    "subtitle": "副标题",
+    "Customize Sidebar": "自定义侧边栏",
+    "Customize sidebar": "自定义侧边栏",
+    "Inbox Mode": "收件箱模式",
+    "Inbox mode": "收件箱模式",
+    "Locked while grouped by Status": "按状态分组时已锁定",
+    "Working Section": "运行中分区",
+    "Working section": "运行中分区",
+    "Keep running conversations in a separate Working section instead of in the Inbox.": "将正在运行的对话保留在独立的“运行中”分区中，而非收件箱内。",
+    "Keep running conversations in a separate Working section instead of in the Inbox": "将正在运行的对话保留在独立的“运行中”分区中，而非收件箱内",
+    "Auto-Resolve": "自动解决",
+    "Auto-resolve": "自动解决",
+    "Move idle Inbox conversations to Resolved automatically after the selected time.": "在选定时间后自动将空闲的收件箱对话移至“已解决”。",
+    "Move idle Inbox conversations to Resolved automatically after the selected time": "在选定时间后自动将空闲的收件箱对话移至“已解决”",
+    "Last Activity": "最近活动",
+    "Last activity": "最近活动",
+    "Any time": "任意时间",
+    "Any Time": "任意时间",
+    "3 days": "3 天",
+    "7 days": "7 天",
+    "14 days": "14 天",
+    "21 days": "21 天",
+    "Show Automations": "显示自动任务",
+    "Show automations": "显示自动任务",
+    "Show Plugins": "显示插件",
+    "Show plugins": "显示插件",
+    "Pull Requests": "拉取请求",
+    "Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.": "发送消息时自动置顶对话。可按需取消置顶，以保持置顶列表精简。",
+    "Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused": "发送消息时自动置顶对话。可按需取消置顶，以保持置顶列表精简",
+    "Filter projects": "筛选项目",
+    "Filter Projects": "筛选项目",
+    "Filter workspaces": "筛选工作区",
+    "Filter Workspaces": "筛选工作区",
     "Repo": "仓库",
     "repo": "仓库",
     "This Computer": "此电脑",
@@ -2655,6 +2697,10 @@ DOM_TRANSLATOR_INJECTION = r"""
       }
       if (node.textContent === "." && node.previousSibling && node.previousSibling.tagName === "A" && (node.previousSibling.textContent === "Learn more" || node.previousSibling.textContent === "了解更多")) {
         node.textContent = "。";
+        return;
+      }
+      if (node.textContent.trim() === "All" && node.parentElement && node.parentElement.closest && (node.parentElement.closest('[data-testid="filter-environment"]') || node.parentElement.closest('[data-testid="filter-environment-all"]'))) {
+        node.textContent = node.textContent.replace("All", "全部");
         return;
       }
       const translated = translateText(node.textContent);
