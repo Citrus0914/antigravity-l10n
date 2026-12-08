@@ -1102,6 +1102,17 @@ DOM_TRANSLATOR_INJECTION = r"""
     "Task": "任务",
     "Where": "位置",
     "When": "时间",
+    "Set up or change a remote automation in chat": "在对话中设置或更改远程自动任务",
+    "设置 or change a remote automation in chat": "在对话中设置或更改远程自动任务",
+    "Set up remote automation in chat": "在对话中设置远程自动任务",
+    "Describe what should run and when — the agent will ask any follow-up questions and configure the schedule for you.": "描述需要运行的内容和时间 —— 智能体将提出后续问题并为您配置计划。",
+    "Describe what should run and when - the agent will ask any follow-up questions and configure the schedule for you.": "描述需要运行的内容和时间 —— 智能体将提出后续问题并为您配置计划。",
+    "Set up in chat": "在对话中设置",
+    "设置 in chat": "在对话中设置",
+    "Edit in chat": "在对话中编辑",
+    "Connect an account so the agent can run automations while you're offline.": "请关联一个账号，以便智能体在您离线时运行自动任务。",
+    "Connect an account so the agent can run automations while you’re offline.": "请关联一个账号，以便智能体在您离线时运行自动任务。",
+    "Runs on this computer": "在此计算机上运行",
 
     // Sidebar Filter & Display Options (侧边栏筛选与显示选项)
     "Only Unread": "仅未读",
@@ -2244,6 +2255,9 @@ DOM_TRANSLATOR_INJECTION = r"""
     if (trimmed === "Your changes were not saved. Please try again.") {
       return text.replace(trimmed, "您的更改未保存。请重试。");
     }
+    if ((m = trimmed.match(/^Connect an account for (.+?) so the agent can run automations while you['’]re offline\.?$/))) {
+      return text.replace(trimmed, "请为 " + m[1] + " 关联一个账号，以便智能体在您离线时运行自动任务。");
+    }
     if ((m = trimmed.match(/^(\d+):(\d{2})\s*(AM|PM)$/i))) {
       return text.replace(trimmed, (m[3].toUpperCase() === "AM" ? "上午 " : "下午 ") + m[1] + ":" + m[2]);
     }
@@ -2750,6 +2764,10 @@ DOM_TRANSLATOR_INJECTION = r"""
       }
       if (node.textContent.trim() === "All" && node.parentElement && node.parentElement.closest && (node.parentElement.closest('[data-testid="filter-environment"]') || node.parentElement.closest('[data-testid="filter-environment-all"]'))) {
         node.textContent = node.textContent.replace("All", "全部");
+        return;
+      }
+      if (node.textContent.trim() === "Connect" && node.parentElement && node.parentElement.closest && node.parentElement.closest('[data-testid="remote-automation-authorize-credentials"]')) {
+        node.textContent = node.textContent.replace("Connect", "关联账号");
         return;
       }
       const translated = translateText(node.textContent);
