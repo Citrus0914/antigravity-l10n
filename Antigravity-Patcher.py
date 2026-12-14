@@ -1,6 +1,7 @@
 # coding: utf-8
 import os
 import json
+import shutil
 import struct
 import subprocess
 
@@ -2903,6 +2904,31 @@ def extract_asar(asar_path, dest_dir):
         
         extract_node(header.get('files', {}), dest_dir)
 
+def sync_unpacked_resources(asar_path, dest_dir):
+    """将 app.asar.unpacked 中的外置资源（如 icon.ico、chrome-devtools-mcp）补齐至解包目录。"""
+    base_asar = asar_path[:-9] if asar_path.endswith(".disabled") else asar_path
+    unpacked_src_dir = base_asar + ".unpacked"
+    if not os.path.isdir(unpacked_src_dir):
+        return 0
+
+    pkg_path = os.path.join(dest_dir, "package.json")
+    main_js_path = os.path.join(dest_dir, "dist", "main.js")
+    if not (os.path.isfile(pkg_path) and os.path.isfile(main_js_path)):
+        print(f"[警告] 目标目录缺少核心文件 (package.json / dist/main.js)，已跳过同步 {unpacked_src_dir}。")
+        return 0
+
+    copied = 0
+    for root, _, files in os.walk(unpacked_src_dir):
+        for fn in files:
+            src_file = os.path.join(root, fn)
+            rel_path = os.path.relpath(src_file, unpacked_src_dir)
+            dst_file = os.path.join(dest_dir, rel_path)
+            if not os.path.exists(dst_file):
+                os.makedirs(os.path.dirname(dst_file), exist_ok=True)
+                shutil.copy2(src_file, dst_file)
+                copied += 1
+    return copied
+
 def append_once(file_path, content, marker, name):
     if not os.path.exists(file_path):
         print(f"[警告] 未找到文件 {os.path.basename(file_path)}，已跳过注入 {name}。")
@@ -2973,6 +2999,11 @@ def apply_patch():
             return False
     else:
         print(f"[状态] 发现已解包的工作目录: {UNPACKED_APP_DIR}")
+
+    # 1.5 同步 app.asar.unpacked 中的外置资源（如 Windows 托盘 icon.ico、chrome-devtools-mcp）
+    copied_unpacked = sync_unpacked_resources(ASAR_PATH, UNPACKED_APP_DIR)
+    if copied_unpacked > 0:
+        print(f"[完成] 已同步 {copied_unpacked} 个 app.asar.unpacked 外置文件。")
 
     # 2. 注入各个组件
     preload_path = os.path.join(UNPACKED_APP_DIR, "dist", "preload.js")
